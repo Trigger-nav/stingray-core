@@ -96,6 +96,12 @@ api = [
 capture = [
     "nmea2000>=2026.5",
     "pyserial>=3.5",
+    # Already an installed transitive dependency of nmea2000; declared
+    # directly since capture/n2k_sim.py (ticket B5-sim bench simulator)
+    # uses it directly -- both the can.message.Message model on the
+    # encode path and the Kvaser transmit bus. Same "declare a transitive
+    # dep we call directly" convention as python-dotenv above.
+    "python-can>=4.0",
 ]
 
 [tool.hatch.build.targets.wheel]
