@@ -272,7 +272,26 @@ STINGRAY_CORS_ORIGINS=https://trigger-nav.github.io
 The CORS origin must be the exact origin the hosted demo is served from
 (scheme+host, no path) — get this wrong and requests fail silently in the
 browser with no server-side log line to grep for, since a CORS-rejected
-preflight never reaches application code at all. Then:
+preflight never reaches application code at all.
+
+**On the public demo deployment, also set (ticket P1):**
+
+```
+STINGRAY_FAVOURITES_READ_ONLY=true
+```
+
+`POST`/`DELETE /v1/favourites` are the only state-writing endpoints this
+API has, and on the hosted demo the single shared Basic Auth credential
+they sit behind is embedded in the demo page's own JavaScript — so
+without this flag any demo viewer can write to and delete from the
+demo's saved places. With it set, `GET /v1/favourites` still works
+(the demo's favourites dropdown is unaffected) and the two writes return
+`403` with code `favourites_read_only`, which the demo page surfaces as
+a small non-blocking notice.
+
+**Leave it unset for a real tenant deployment** — this is deliberately
+its own flag and not derived from `STINGRAY_ROLE=cloud`, since a cloud
+instance serving a paying tenant wants favourites writes enabled. Then:
 
 ```
 sudo systemctl restart stingray-planner

@@ -31,6 +31,32 @@ def _env_int(name: str, default: int) -> int:
     return int(raw) if raw is not None else default
 
 
+_TRUE_TOKENS = frozenset({"1", "true", "yes", "on"})
+_FALSE_TOKENS = frozenset({"0", "false", "no", "off"})
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    """Ticket P1. The first bool setting in this module, so it sets the
+    convention: unset -> the declared default, otherwise a documented
+    token set, and a `ValueError` on anything else.
+
+    Fail-fast (rather than treating an unrecognised value as `False`)
+    matches `STINGRAY_ROLE`'s own validation in `from_env` below, and
+    matters more here than it looks: `False` is the *permissive*
+    direction for every flag of this shape, so a typo
+    (`STINGRAY_FAVOURITES_READ_ONLY=tru`) would silently leave a public
+    deployment writable with no signal anywhere."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    token = raw.strip().lower()
+    if token in _TRUE_TOKENS:
+        return True
+    if token in _FALSE_TOKENS:
+        return False
+    raise ValueError(f"{name} must be one of {sorted(_TRUE_TOKENS | _FALSE_TOKENS)}, got {raw!r}")
+
+
 def _env_origins(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
     raw = os.environ.get(name)
     if raw is None:
@@ -55,6 +81,16 @@ class Settings:
     # capture/service.py), different lifecycle (per-vessel saved
     # endpoints, not continuous sensor logging).
     favourites_db_path: str = "data/favourites/favourites.sqlite3"
+    # Ticket P1: when True, POST/DELETE /v1/favourites return 403
+    # (api/favourites.py's FavouritesReadOnlyError); GET is unaffected.
+    # Deliberately its own flag rather than derived from `role` above:
+    # `role` is a deployment-target flag (data path, network posture),
+    # not a trust-posture one -- a future cloud deployment serving a real
+    # tenant will want writes enabled, so tying the two would make that
+    # deployment impossible without a code change. The public demo VM,
+    # whose single shared Basic Auth credential is embedded in the hosted
+    # demo page's own JavaScript, sets this in its .env.
+    favourites_read_only: bool = False
     # None -> RealGeography()'s own committed-data defaults
     # (core.geography.DEFAULT_COASTLINE_PATH etc.).
     coastline_path: str | None = None
@@ -126,6 +162,7 @@ class Settings:
             favourites_db_path=os.environ.get(
                 "STINGRAY_FAVOURITES_DB_PATH", "data/favourites/favourites.sqlite3"
             ),
+            favourites_read_only=_env_bool("STINGRAY_FAVOURITES_READ_ONLY", False),
             coastline_path=os.environ.get("STINGRAY_COASTLINE_PATH"),
             bathymetry_path=os.environ.get("STINGRAY_BATHYMETRY_PATH"),
             nogo_path=os.environ.get("STINGRAY_NOGO_PATH"),

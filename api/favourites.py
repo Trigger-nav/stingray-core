@@ -25,6 +25,20 @@ import time
 import uuid
 from dataclasses import dataclass
 
+
+class FavouritesReadOnlyError(Exception):
+    """Ticket P1: raised by `api/routes.py`'s two write handlers when
+    `Settings.favourites_read_only` is set, mapped to a 403 by
+    `api/errors.py`'s `favourites_read_only_handler`.
+
+    An exception + app-level handler, not an inline `HTTPException`,
+    follows `api/jobs.py`'s `QueueFullError` precedent -- and it is what
+    produces this API's standard `{"code", "message"}` error body (a bare
+    `HTTPException` would produce FastAPI's own `{"detail": ...}` shape,
+    which the hosted demo's `apiFetch` doesn't read).
+    """
+
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS favourites (
     id TEXT PRIMARY KEY,

@@ -20,7 +20,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.auth import make_auth_dependency
 from api.config import Settings
-from api.errors import queue_full_handler, unhandled_exception_handler, value_error_handler
+from api.errors import (
+    favourites_read_only_handler,
+    queue_full_handler,
+    unhandled_exception_handler,
+    value_error_handler,
+)
+from api.favourites import FavouritesReadOnlyError
 from api.jobs import JobStore, QueueFullError
 from api.routes import router
 from api.state import AppState
@@ -89,6 +95,7 @@ def create_app(config: Settings | None = None) -> FastAPI:
     )
     app.add_exception_handler(ValueError, value_error_handler)
     app.add_exception_handler(QueueFullError, queue_full_handler)
+    app.add_exception_handler(FavouritesReadOnlyError, favourites_read_only_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)
     app.include_router(router, dependencies=[Depends(make_auth_dependency(config))])
     return app

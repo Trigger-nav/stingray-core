@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stingray Marine Technology — Homepage Mockup v2</title>
+<style>
+  :root { --navy:#0B0E2E; --navy2:#12163f; --deep:#070a22; --teal:#00A19A; --teal2:#17c3b2; --soft:#8fe3dc; --ink:#1c2040; --grey:#5c6078; --line:rgba(143,227,220,.18); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:var(--ink); background:var(--deep); }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 30px; }
+
+  /* NAV */
+  nav { position:absolute; top:0; left:0; right:0; z-index:20; }
+  .nav-inner { display:flex; align-items:center; justify-content:space-between; padding:20px 30px; max-width:1140px; margin:0 auto; }
+  .nav-links { display:flex; gap:28px; align-items:center; }
+  .nav-links a { color:#cdd2ef; text-decoration:none; font-size:13.5px; letter-spacing:.06em; }
+  .nav-links a.cta { background:linear-gradient(135deg,var(--teal),var(--teal2)); color:#fff; padding:9px 18px; border-radius:30px; font-weight:600; box-shadow:0 4px 18px rgba(0,161,154,.4); }
+
+  /* HERO */
+  header { position:relative; min-height:92vh; display:flex; align-items:center; overflow:hidden;
+    background:radial-gradient(1200px 700px at 75% -10%, #1b2152 0%, transparent 60%),
+               radial-gradient(900px 600px at -10% 110%, #0d3b3f 0%, transparent 55%),
+               linear-gradient(170deg,var(--navy) 0%, var(--deep) 70%); }
+  .contours { position:absolute; inset:-20%; opacity:.5; animation:drift 60s linear infinite alternate; }
+  @keyframes drift { from{transform:translate(0,0) scale(1);} to{transform:translate(-3%,2%) scale(1.06);} }
+  .hero { position:relative; z-index:2; display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; max-width:1140px; margin:0 auto; padding:120px 30px 80px; }
+  .hero h1 { font-size:54px; line-height:1.06; font-weight:700; color:#fff; letter-spacing:-.015em; }
+  .hero h1 em { font-style:normal; background:linear-gradient(90deg,var(--soft),var(--teal2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p.sub { margin-top:20px; font-size:17px; line-height:1.6; color:#aab1dd; max-width:480px; }
+  .hero p.sub b { color:#fff; font-weight:600; }
+  .ctas { margin-top:30px; display:flex; gap:14px; align-items:center; }
+  .btn { display:inline-block; padding:14px 28px; border-radius:30px; font-size:15px; font-weight:600; text-decoration:none; }
+  .btn.primary { background:linear-gradient(135deg,var(--teal),var(--teal2)); color:#fff; box-shadow:0 6px 24px rgba(0,161,154,.45); }
+  .btn.ghost { border:1px solid rgba(255,255,255,.35); color:#fff; }
+  .advisory { margin-top:24px; font-size:11.5px; letter-spacing:.22em; color:var(--soft); text-transform:uppercase; }
+
+  /* chart card */
+  .chartcard { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.3), 0 0 60px rgba(0,161,154,.12);
+    background:#0a1030; }
+  .chartcard .bar { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--line); font-size:11px; letter-spacing:.14em; color:var(--soft); text-transform:uppercase; }
+  .chartcard .bar .dot { color:#53e0b0; }
+  .chips { display:flex; gap:10px; padding:12px 14px 14px; border-top:1px solid var(--line); background:rgba(255,255,255,.03); }
+  .chip { flex:1; background:rgba(7,10,34,.6); border:1px solid var(--line); border-radius:8px; padding:8px 12px; color:#dfe3ff; font-size:11.5px; }
+  .chip b { color:var(--soft); display:block; font-size:14px; }
+  .route { stroke-dasharray:6 7; animation:dash 2.6s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset:-26; } }
+  .pulse { animation:pulse 2.4s ease-in-out infinite; transform-origin:center; }
+  @keyframes pulse { 0%,100%{opacity:.35;} 50%{opacity:1;} }
+
+  /* ribbon */
+  .ribbon { background:linear-gradient(90deg,rgba(0,161,154,.16),rgba(0,161,154,.05)); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .ribbon .wrap { display:flex; justify-content:space-between; gap:24px; padding:18px 30px; flex-wrap:wrap; }
+  .ribbon span { color:#9fb0d8; font-size:12.5px; letter-spacing:.03em; }
+  .ribbon b { color:#fff; font-weight:600; }
+
+  /* SECTORS */
+  .sectors { padding:88px 0 70px; background:linear-gradient(180deg,var(--deep),#0b0f33 60%); }
+  h2.kicker { font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:var(--teal2); font-weight:700; margin-bottom:12px; }
+  h3.title { font-size:34px; color:#fff; font-weight:700; letter-spacing:-.01em; margin-bottom:36px; }
+  h3.title small { display:block; font-size:16px; color:#8e96c4; font-weight:400; margin-top:8px; }
+  .cards3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .scard { border-radius:14px; overflow:hidden; background:linear-gradient(180deg,#121743,#0d1134); border:1px solid rgba(255,255,255,.08); transition:transform .25s; }
+  .scard:hover { transform:translateY(-4px); }
+  .scard .art { height:150px; position:relative; }
+  .scard .body { padding:22px 22px 24px; }
+  .tag { display:inline-block; font-size:10px; letter-spacing:.16em; text-transform:uppercase; padding:4px 11px; border-radius:20px; font-weight:700; margin-bottom:12px; }
+  .tag.live { background:rgba(23,195,178,.18); color:#5fe6d8; border:1px solid rgba(23,195,178,.4); }
+  .tag.next { background:rgba(255,255,255,.07); color:#aab1dd; border:1px solid rgba(255,255,255,.14); }
+  .scard h4 { color:#fff; font-size:20px; margin-bottom:9px; }
+  .scard p { color:#9aa2cf; font-size:13.5px; line-height:1.6; }
+  .scard a { display:inline-block; margin-top:14px; color:var(--teal2); font-size:13px; font-weight:600; text-decoration:none; letter-spacing:.03em; }
+
+  /* ORM */
+  .orm { padding:80px 0; background:#0b0f33; position:relative; overflow:hidden; }
+  .orm .wrap { position:relative; z-index:2; }
+  .ormgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  .ocard { border-left:1px solid var(--line); padding:6px 0 0 24px; }
+  .ocard .num { font-size:44px; font-weight:700; background:linear-gradient(180deg,var(--soft),var(--teal)); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1; }
+  .ocard h4 { color:#fff; font-size:21px; margin:12px 0 10px; }
+  .ocard p { color:#9aa2cf; font-size:14px; line-height:1.65; }
+
+  /* PILLARS (light) */
+  .pillars { background:#f4f6fa; padding:84px 0; border-radius:34px 34px 0 0; }
+  .pillars h2.kicker { color:var(--teal); }
+  .pillars h3.title { color:var(--navy); }
+  .pgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .pcard { background:#fff; border-radius:12px; padding:24px 22px; box-shadow:0 8px 30px rgba(14,17,56,.07); }
+  .pcard svg { margin-bottom:14px; }
+  .pcard h4 { font-size:15.5px; color:var(--navy); margin-bottom:8px; }
+  .pcard p { font-size:13px; line-height:1.6; color:var(--grey); }
+
+  /* CTA */
+  .ctaband { background:linear-gradient(135deg,#0d1134 0%, #0d3b3f 120%); padding:88px 0; text-align:center; position:relative; overflow:hidden; }
+  .ctaband h2 { position:relative; font-size:36px; color:#fff; margin-bottom:14px; letter-spacing:-.01em; }
+  .ctaband p { position:relative; color:#aab1dd; font-size:15.5px; margin-bottom:30px; }
+  footer { background:var(--deep); color:#7b81ad; font-size:12.5px; padding:28px 0; }
+  footer .wrap { display:flex; justify-content:space-between; }
+  @media (max-width:900px) {
+    .hero { grid-template-columns:1fr; padding-top:100px; }
+    .hero h1 { font-size:40px; }
+    .cards3, .ormgrid, .pgrid { grid-template-columns:1fr; }
+    .nav-links a:not(.cta) { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="nav-inner">
+  <svg style="height:42px;width:auto;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136.063 62.362">
+  
+  <path fill="#FFFFFF" d="M60.674,20.002c0.927-3.079,2.959-7.174,7.362-8.81c4.389,1.631,6.422,5.704,7.353,8.778
+    c1.435,0.566,2.791,1.285,4.041,2.151c-0.53-3.422-2.653-11.816-10.876-14.402l-0.518-0.163l-0.518,0.163
+    c-8.273,2.602-10.372,11.086-10.886,14.467C57.883,21.31,59.237,20.576,60.674,20.002z"/>
+  <radialGradient id="srg" cx="68.0315" cy="37.5915" r="41.8953" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#53B2B9"/>
+    <stop offset="1" stop-color="#0C807E"/>
+  </radialGradient>
+  <path fill="url(#srg)" d="M68.544,29.874l0.545-3.431c2.607,0.244,4.957,1.379,6.747,3.095l-1.798,3.115
+    C72.703,31.062,70.745,30.017,68.544,29.874z M57.172,24.231l1.757,3.042c2.094-1.835,4.739-3.051,7.653-3.36l0.402,2.53
+    c-2.607,0.244-4.957,1.379-6.748,3.095l1.798,3.115c1.438-1.715,3.594-2.808,6.001-2.808c0,0,0,0,0,0v-3.454c0,0,0,0,0,0v-2.561
+    c0,0,0,0,0,0v-3.454c0,0,0,0,0,0C63.923,20.377,60.145,21.825,57.172,24.231z M78.901,24.231c-2.484-2.01-5.534-3.338-8.868-3.725
+    l-0.542,3.408c2.915,0.308,5.56,1.524,7.654,3.359L78.901,24.231z M16.195,47.647c-1.535-0.431-2.534-0.804-2.534-1.758
+    c0-0.804,0.571-1.383,1.873-1.383c1.053,0,2.303,0.393,3.287,1.009l0.534-1.924c-1.071-0.635-2.32-1.027-3.838-1.027
+    c-2.482,0-4,1.383-4,3.456c0,2.301,1.858,3.048,3.463,3.516c1.644,0.466,2.482,0.822,2.482,1.794c0,0.934-0.855,1.55-2.07,1.55
+    c-1.339,0-2.519-0.466-3.555-1.121l-0.499,1.963c1.053,0.671,2.536,1.084,4.017,1.084c2.626,0,4.25-1.516,4.25-3.646
+    C19.606,48.937,17.875,48.134,16.195,47.647z M25.473,44.844h3.731v9.682h2.161v-9.682h3.731v-2h-9.624V44.844z M41.8,54.526
+    h2.161V42.844H41.8V54.526z M59.232,51.348l-5.286-8.504h-2.375v11.681h2.072V46.04l5.339,8.597h2.323V42.844h-2.072V51.348z
+    M73.383,50.17h2.927v2.244c-0.552,0.26-1.319,0.466-2.107,0.466c-2.286,0-3.659-1.625-3.659-4.242
+    c0-2.525,1.446-4.114,3.659-4.114c1.108,0,2.233,0.393,3.215,1.03l0.696-1.982c-0.999-0.635-2.589-1.009-3.945-1.009
+    c-3.463,0-5.821,2.374-5.821,6.148c0,3.796,2.375,6.095,5.803,6.095c1.411,0,2.981-0.393,4.178-1.103v-5.458h-4.946V50.17z
+    M106.397,42.844l4.017,11.681h-2.196l-0.927-2.767h-4.501l-0.909,2.767h-2.196l4.069-11.681H106.397z M106.737,49.871
+    l-1.679-5.066l-1.697,5.066H106.737z M122.387,42.844l-2.591,5.045l-2.641-5.045h-2.358l3.893,7.138v4.543h2.159v-4.525
+    l3.875-7.157H122.387z M89.739,42.544h-4.713v0.02h-0.024v3.792l-11.633,0.952h13.753l0.002-2.697h2.615
+    c1.322,0,2.398,1.127,2.398,2.511v1.328c0,1.384-1.076,2.511-2.398,2.511h-2.615l-0.002-2.526l-2.12-0.174v6.266h2.122v-1.5h2.615
+    c0.241,0,0.477-0.026,0.708-0.066l1.015,1.565h2.609l-1.617-2.495c1.009-0.839,1.658-2.132,1.658-3.582v-1.328
+    C94.111,44.597,92.15,42.544,89.739,42.544z"/>
+</svg>
+
+  <div class="nav-links">
+    <a href="#">Superyacht</a><a href="#">Commercial</a><a href="#">Autonomy</a><a href="#">Platform</a><a href="#">About</a>
+    <a class="cta" href="#">Live demo</a>
+  </div>
+</div></nav>
+
+<header>
+  <svg class="contours" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#2a9d94" stroke-width="1" opacity=".5">
+      <path d="M-50,620 C180,520 320,700 560,640 S900,460 1120,560 1450,620 1450,620" opacity=".35"/>
+      <path d="M-50,680 C200,580 340,760 580,700 S920,520 1140,620 1450,680 1450,680" opacity=".28"/>
+      <path d="M-50,740 C220,650 360,820 600,760 S940,590 1160,680 1450,740 1450,740" opacity=".2"/>
+      <path d="M-50,800 C240,720 380,880 620,820 S960,660 1180,740 1450,800 1450,800" opacity=".13"/>
+      <ellipse cx="1050" cy="180" rx="330" ry="130" opacity=".16"/>
+      <ellipse cx="1050" cy="180" rx="250" ry="92" opacity=".22"/>
+      <ellipse cx="1050" cy="180" rx="170" ry="58" opacity=".28"/>
+      <ellipse cx="210" cy="120" rx="260" ry="100" opacity=".12"/>
+      <ellipse cx="210" cy="120" rx="180" ry="64" opacity=".18"/>
+    </g>
+  </svg>
+  <div class="hero">
+    <div>
+      <h1>Know what your vessel <em>can do.</em></h1>
+      <p class="sub">Stingray builds a <b>digital twin of the specific hull</b> — fitted from the vessel's own data — and uses it to recommend how to run her: speed, setup and route for today's priorities.</p>
+      <div class="ctas"><a class="btn primary" href="#">See the live demo</a><a class="btn ghost" href="#">Join the pilot</a></div>
+      <div class="advisory">Advisory only · The captain stays in command</div>
+    </div>
+    <div class="chartcard">
+      <div class="bar"><span>Passage · Plymouth → Falmouth</span><span class="dot">● LIVE FORECAST</span></div>
+      <svg viewBox="0 0 520 360" style="display:block;width:100%">
+        <defs>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d1a4a"/><stop offset="1" stop-color="#081031"/>
+          </linearGradient>
+          <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2152"/><stop offset="1" stop-color="#141a44"/>
+          </linearGradient>
+          <radialGradient id="wx1" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#17c3b2" stop-opacity=".25"/><stop offset="1" stop-color="#17c3b2" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="wx2" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#e3b341" stop-opacity=".22"/><stop offset="1" stop-color="#e3b341" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="520" height="360" fill="url(#sea)"/>
+        <ellipse cx="150" cy="80" rx="190" ry="110" fill="url(#wx1)"/>
+        <ellipse cx="420" cy="260" rx="200" ry="130" fill="url(#wx2)"/>
+        <!-- graticule -->
+        <g stroke="#28306b" stroke-width="1" opacity=".6">
+          <line x1="0" y1="90" x2="520" y2="90"/><line x1="0" y1="180" x2="520" y2="180"/><line x1="0" y1="270" x2="520" y2="270"/>
+          <line x1="104" y1="0" x2="104" y2="360"/><line x1="208" y1="0" x2="208" y2="360"/><line x1="312" y1="0" x2="312" y2="360"/><line x1="416" y1="0" x2="416" y2="360"/>
+        </g>
+        <!-- depth contours -->
+        <g fill="none" stroke="#1f3f7a" stroke-width="1.2" opacity=".8">
+          <path d="M60,118 C140,150 210,140 300,170 S450,160 520,200"/>
+          <path d="M40,160 C130,200 220,190 310,220 S460,210 520,250"/>
+          <path d="M20,205 C120,250 230,240 330,270 S470,260 520,300"/>
+        </g>
+        <!-- coastline -->
+        <path d="M0,0 H520 V60 C430,78 360,48 290,70 C230,88 180,60 120,78 C70,92 30,70 0,86 Z" fill="url(#land)" stroke="#2c355e" stroke-width="1.5"/>
+        <path d="M0,86 C20,120 60,140 40,180 C28,206 10,214 0,220 Z" fill="url(#land)" stroke="#2c355e" stroke-width="1.5"/>
+        <!-- no-go shoal -->
+        <g opacity=".7"><circle cx="258" cy="150" r="22" fill="none" stroke="#c44" stroke-width="1.2" stroke-dasharray="4 4"/><text x="258" y="154" text-anchor="middle" fill="#d66" font-size="9" font-family="Helvetica">shoal</text></g>
+        <!-- baseline route -->
+        <path d="M72,112 L448,96" fill="none" stroke="#5c6494" stroke-width="1.5" stroke-dasharray="3 5" opacity=".8"/>
+        <!-- optimised route -->
+        <path class="route" d="M72,112 C140,160 200,186 258,190 C330,196 400,150 448,96" fill="none" stroke="#17c3b2" stroke-width="3" stroke-linecap="round"/>
+        <!-- waypoints -->
+        <g fill="#8fe3dc"><circle cx="160" cy="166" r="3.4"/><circle cx="258" cy="190" r="3.4"/><circle cx="356" cy="176" r="3.4"/></g>
+        <!-- endpoints -->
+        <g font-family="Helvetica" font-size="10.5" font-weight="bold">
+          <circle cx="72" cy="112" r="6" fill="#17c3b2"/><circle class="pulse" cx="72" cy="112" r="11" fill="none" stroke="#17c3b2"/>
+          <text x="66" y="134" fill="#dfe3ff">PLYMOUTH</text>
+          <circle cx="448" cy="96" r="6" fill="#e3b341"/>
+          <text x="408" y="82" fill="#dfe3ff">FALMOUTH</text>
+        </g>
+        <!-- wind barbs -->
+        <g stroke="#6f87c9" stroke-width="1.4" opacity=".85">
+          <path d="M120,260 l20,-8 m-20,8 l6,2"/><path d="M190,290 l20,-8 m-20,8 l6,2"/><path d="M280,270 l20,-10 m-20,10 l6,2"/><path d="M360,300 l22,-8 m-22,8 l6,2"/><path d="M440,250 l20,-12 m-20,12 l6,2"/>
+        </g>
+      </svg>
+      <div class="chips">
+        <div class="chip"><b>−8.2%</b>fuel vs baseline</div>
+        <div class="chip"><b>17:42</b>ETA · window met</div>
+        <div class="chip"><b>8.9 / 10</b>comfort</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ribbon"><div class="wrap">
+  <span><b>Live demonstrator</b> — Med · UK South-West · Caribbean</span>
+  <span><b>CMDC7 bid</b> with Univ. of Plymouth · Met Office · Green Marine</span>
+  <span><b>Advisory-only</b> by design</span>
+</div></div>
+
+<section class="sectors"><div class="wrap">
+  <h2 class="kicker">Where Stingray works</h2>
+  <h3 class="title">One platform. Three waters.</h3>
+  <div class="cards3">
+    <div class="scard">
+      <div class="art">
+        <svg viewBox="0 0 380 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">
+          <defs><linearGradient id="sy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a5e"/><stop offset="1" stop-color="#0c1740"/></linearGradient></defs>
+          <rect width="380" height="150" fill="url(#sy)"/>
+          <circle cx="320" cy="34" r="18" fill="#e9d9a8" opacity=".9"/>
+          <g fill="#0a0f2e">
+            <path d="M40,108 L340,108 L318,124 L66,124 Z"/>
+            <path d="M90,108 L96,86 L250,86 L268,108 Z" opacity=".95"/>
+            <path d="M120,86 L126,70 L212,70 L222,86 Z" opacity=".9"/>
+            <path d="M148,70 L152,58 L188,58 L194,70 Z" opacity=".85"/>
+            <line x1="200" y1="58" x2="212,46" stroke="#0a0f2e" stroke-width="3"/>
+          </g>
+          <g stroke="#9fd9e8" stroke-width="1.4" opacity=".55" fill="none">
+            <path d="M0,132 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0"/>
+            <path d="M0,142 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0" opacity=".35"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body"><span class="tag live">Live today</span>
+        <h4>Superyacht</h4>
+        <p>Performance &amp; passage optimisation for 40&nbsp;m+ motoryachts — fuel, comfort and machinery care as clear recommendations to the bridge, and the records that satisfy SEEMP and the owner.</p>
+        <a href="#">Optimise · Report · Maintain →</a>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="art">
+        <svg viewBox="0 0 380 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">
+          <defs><linearGradient id="cm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27335f"/><stop offset="1" stop-color="#0c1335"/></linearGradient></defs>
+          <rect width="380" height="150" fill="url(#cm)"/>
+          <g fill="#0a0f2e">
+            <path d="M30,112 L350,112 L326,128 L58,128 Z"/>
+            <rect x="70" y="88" width="42" height="24"/><rect x="118" y="80" width="42" height="32"/><rect x="166" y="86" width="42" height="26"/><rect x="214" y="78" width="42" height="34"/>
+            <path d="M268,112 L268,70 L300,70 L300,82 L312,82 L312,112 Z"/>
+          </g>
+          <g fill="#17c3b2" opacity=".5"><rect x="70" y="82" width="42" height="6"/><rect x="118" y="74" width="42" height="6"/><rect x="166" y="80" width="42" height="6"/><rect x="214" y="72" width="42" height="6"/></g>
+          <g stroke="#9fd9e8" stroke-width="1.4" opacity=".5" fill="none">
+            <path d="M0,136 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body"><span class="tag next">Scaling next</span>
+        <h4>Commercial Maritime</h4>
+        <p>The same twin where the economics compound — a few percent of fuel on commercial tonnage is millions, and MRV&nbsp;/&nbsp;CII already have teeth.</p>
+        <a href="#">Where the platform goes →</a>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="art">
+        <svg viewBox="0 0 380 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">
+          <defs><linearGradient id="df" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2b33"/><stop offset="1" stop-color="#0a1030"/></linearGradient></defs>
+          <rect width="380" height="150" fill="url(#df)"/>
+          <g fill="none" stroke="#17c3b2">
+            <circle cx="190" cy="80" r="58" opacity=".25"/><circle cx="190" cy="80" r="40" opacity=".4"/><circle cx="190" cy="80" r="22" opacity=".6"/>
+            <path d="M190,80 L236,46" stroke-width="2" opacity=".8"/>
+          </g>
+          <circle cx="190" cy="80" r="4" fill="#5fe6d8"/>
+          <circle class="pulse" cx="236" cy="46" r="4" fill="#5fe6d8"/>
+          <g stroke="#1d4f5c" stroke-width="1" opacity=".7">
+            <line x1="190" y1="10" x2="190" y2="150"/><line x1="110" y1="80" x2="270" y2="80"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body"><span class="tag next">Capability</span>
+        <h4>Uncrewed &amp; Autonomous Systems</h4>
+        <p>The planning layer an autonomy stack needs — a vessel-specific performance model and energy-aware mission planning, edge-first for disconnected environments. Built to feed control systems, never to replace them.</p>
+        <a href="#">The same engine, uncrewed →</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="orm"><div class="wrap">
+  <h2 class="kicker">The superyacht product</h2>
+  <h3 class="title">One twin, three jobs.</h3>
+  <div class="ormgrid">
+    <div class="ocard"><div class="num">01</div><h4>Optimise</h4><p>The right setpoints for the conditions — fuel-optimal speed and engine config for the sea you're actually in, and passages that match the day's priorities.</p></div>
+    <div class="ocard"><div class="num">02</div><h4>Report</h4><p>Every passage produces a plan-vs-actual record automatically — the SEEMP monitoring cycle made real, with zero crew workload.</p></div>
+    <div class="ocard"><div class="num">03</div><h4>Maintain</h4><p>The twin notices when the boat changes — fouling, prop condition, engine health — turning performance drift into a maintenance signal.</p></div>
+  </div>
+</div></section>
+
+<section class="pillars"><div class="wrap">
+  <h2 class="kicker">Why it's different</h2>
+  <h3 class="title">Built on what's real.<small>No invented numbers — every prediction carries a confidence interval.</small></h3>
+  <div class="pgrid">
+    <div class="pcard">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#00A19A" stroke-width="2"><path d="M4,26 C8,12 14,8 17,8 s9,4 13,18"/><path d="M4,26 h26" opacity=".4"/></svg>
+      <h4>Hull-specific twin</h4><p>A physics-based model fitted to each vessel's own data — not a generic polar.</p>
+    </div>
+    <div class="pcard">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#00A19A" stroke-width="2"><path d="M2,22 q4,-7 8,0 t8,0 t8,0 t8,0"/><path d="M2,28 q4,-7 8,0 t8,0 t8,0 t8,0" opacity=".45"/></svg>
+      <h4>Sea state, quantified</h4><p>What a given sea actually costs this hull — in fuel, motion and wear.</p>
+    </div>
+    <div class="pcard">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#00A19A" stroke-width="2"><rect x="5" y="7" width="24" height="16" rx="2"/><path d="M12,28 h10 M17,23 v5"/><path d="M11,15 l4,4 7,-8" stroke-width="2.2"/></svg>
+      <h4>Edge-first</h4><p>All planning runs on board, fully offline at sea. The cloud is never in the critical path.</p>
+    </div>
+    <div class="pcard">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#00A19A" stroke-width="2"><path d="M17,4 l10,4 v8 c0,7 -5,11 -10,13 c-5,-2 -10,-6 -10,-13 v-8 Z"/><path d="M12,16 l4,4 6,-7" stroke-width="2.2"/></svg>
+      <h4>Private by architecture</h4><p>Vessel data stays the vessel's — per-vessel isolation, no benchmarking, no aggregation.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="ctaband">
+  <svg class="contours" viewBox="0 0 1400 400" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;opacity:.35">
+    <g fill="none" stroke="#2a9d94" stroke-width="1">
+      <path d="M-50,220 C180,120 320,300 560,240 S900,60 1120,160 1450,220 1450,220" opacity=".3"/>
+      <path d="M-50,300 C200,200 340,380 580,320 S920,140 1140,240 1450,300 1450,300" opacity=".2"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <h2>One founding pilot berth open.</h2>
+    <p>A 40–70&nbsp;m motoryacht · one-day read-only install · three months · no cost either way · the fitted model is the vessel's to keep.</p>
+    <a class="btn primary" href="#">Talk to us</a>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>Stingray Marine Technology</span>
+  <span>stingraymarinetechnology.com</span>
+</div></footer>
+
+</body>
+</html>

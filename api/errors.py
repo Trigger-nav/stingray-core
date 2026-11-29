@@ -14,6 +14,7 @@ import logging
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+from api.favourites import FavouritesReadOnlyError
 from api.jobs import QueueFullError
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,17 @@ async def queue_full_handler(request: Request, exc: QueueFullError) -> JSONRespo
         status_code=429,
         content={"code": "queue_full", "message": str(exc)},
         headers={"Retry-After": "5"},
+    )
+
+
+async def favourites_read_only_handler(
+    request: Request, exc: FavouritesReadOnlyError
+) -> JSONResponse:
+    """Ticket P1. 403, not 401/405: the credential is valid and the route
+    exists -- this deployment has deliberately disabled the write."""
+    return JSONResponse(
+        status_code=403,
+        content={"code": "favourites_read_only", "message": str(exc)},
     )
 
 

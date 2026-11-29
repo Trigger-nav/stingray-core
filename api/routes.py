@@ -51,6 +51,19 @@ def _resolve_pack_id(app_state: AppState, pack_id: str) -> str:
     return pack_id
 
 
+def _require_favourites_writable(app_state: AppState) -> None:
+    """Ticket P1: the read-only-favourites guard, called as the first
+    statement of both write handlers -- before pack-id resolution and
+    before any DB access, so under the flag a write neither touches the
+    store nor reveals (via DELETE's 404-vs-204) whether a given
+    favourite id exists."""
+    if app_state.config.favourites_read_only:
+        raise favourites_store.FavouritesReadOnlyError(
+            "saving favourites is disabled on this deployment -- this is a "
+            "public demonstrator, so its saved places are read-only"
+        )
+
+
 router = APIRouter(prefix="/v1")
 
 
@@ -246,6 +259,7 @@ def list_favourites(app_state: AppStateDep, vessel_id: str) -> list[FavouriteOut
 
 @router.post("/favourites", status_code=201, response_model=FavouriteOut)
 def create_favourite(body: FavouriteIn, app_state: AppStateDep, vessel_id: str) -> FavouriteOut:
+    _require_favourites_writable(app_state)
     pack_id = _resolve_pack_id(app_state, body.pack_id)
     fav = favourites_store.add_favourite(
         app_state.config.favourites_db_path,
@@ -261,6 +275,7 @@ def create_favourite(body: FavouriteIn, app_state: AppStateDep, vessel_id: str) 
 
 @router.delete("/favourites/{favourite_id}", status_code=204)
 def delete_favourite(favourite_id: str, app_state: AppStateDep, vessel_id: str) -> Response:
+    _require_favourites_writable(app_state)
     deleted = favourites_store.delete_favourite(
         app_state.config.favourites_db_path, vessel_id=vessel_id, favourite_id=favourite_id
     )

@@ -105,7 +105,7 @@ capture = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["core", "ingest", "fit", "api", "capture"]
+packages = ["core", "ingest", "fit", "api", "capture", "synth"]
 
 [tool.ruff]
 line-length = 100
