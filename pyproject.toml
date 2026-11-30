@@ -94,7 +94,13 @@ api = [
 # 2026.5.2/3.5, not guessed -- see docs/plans/ticket-B1.md's
 # "Implementation order").
 capture = [
-    "nmea2000>=2026.5",
+    # Ceiling-pinned: 2026.11.x stopped exporting NMEA2000Encoder from the
+    # package top level, breaking capture/n2k_sim.py + synth/replay.py at
+    # import (found as a CI-only collection failure 2026-11-30 — local envs
+    # held the live-verified 2026.5.x while CI's fresh install pulled latest).
+    # Upgrading to the 2026.11 API is a deliberate follow-up ticket with the
+    # B5-sim encode/decode round-trip tests as its acceptance gate.
+    "nmea2000>=2026.5,<2026.6",
     "pyserial>=3.5",
     # Already an installed transitive dependency of nmea2000; declared
     # directly since capture/n2k_sim.py (ticket B5-sim bench simulator)
