@@ -120,14 +120,15 @@ def test_head_seas_predicted_to_cost_more_fuel_than_following_seas(spec):
         current_u_ms=0.0,
         current_v_ms=0.0,
     )
-    # encounter_angle_deg is 0 when heading == wave_from (-> following_factor,
-    # per core.twin's convention, ported from the validated demo) and 180
-    # when heading is opposite wave_from (-> head_factor). wave_from_deg=0
-    # above, so heading_deg=0 is following seas, heading_deg=180 is head seas.
-    following_fuel = twin.fuel_rate(
+    # wave_from_deg=0 above: heading 0 steams into the waves (head seas,
+    # encounter angle 180 -> head_factor), heading 180 runs with them
+    # (following seas, encounter angle 0 -> following_factor). Ticket T1
+    # corrected core.twin's convention to this physical one; before T1
+    # the labels below were swapped to match the inverted demo formula.
+    head_fuel = twin.fuel_rate(
         v_ms=kn_to_ms(12), weather=weather, heading_deg=0.0, active_engines=2
     ).fuel_kg_per_h
-    head_fuel = twin.fuel_rate(
+    following_fuel = twin.fuel_rate(
         v_ms=kn_to_ms(12), weather=weather, heading_deg=180.0, active_engines=2
     ).fuel_kg_per_h
     assert head_fuel > following_fuel

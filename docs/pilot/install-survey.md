@@ -35,5 +35,10 @@ One visit, ~2 hours, with the ETO or chief engineer. Goal: everything ordered an
 - [ ] Season plan: expected cruising area, passage frequency, yard periods
 - [ ] **Historical data ask (see roadmap note):** electronic logbook exports, monitoring-system history dumps, noon reports, bunker records for the past 1–2 seasons — anything retrievable now shortcuts the twin's cold start
 
+## Commissioning-day bus inventory (tickets E1/E1b — record off the live bus, not from drawings)
+- [ ] **Engine instances, as actually transmitted**: read each engine's PGN 127488/127489 `instance` number off the bus and record it in the vessel config. Installer-configured; do not assume 0/1, do not assume contiguous.
+- [ ] **Instance → role mapping**: mark each recorded instance as propulsion or generator. Gensets commonly transmit the same engine PGNs; the propulsion set is what fit-bound fuel aggregation (`expected_instances`) uses — genset burn counts in total-fuel reporting, never in propulsion fitting.
+- [ ] **Position/COG sender inventory**: note every source address observed transmitting 129025/129026 and which physical device it is (primary GPS, secondary, autopilot). Addresses can change at bus restart — this inventory seeds ticket 1.3's source-selection policy; the store records all senders regardless.
+
 ## Output of the survey
 Sensor-tier classification (A: flowmeters / B: engine fuel rate + tanks / C: manual), parts list for install day, agreed mounting/cabling plan, commissioning checklist owner.

@@ -8,7 +8,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from capture.store import connect, read_all
+from capture.store import connect, read_all, vessel_fuel_rate_rows
 from synth.replay import decode_frames, frames_for_sample, replay_into_store, voyage_frames
 from synth.sensors import SensorConfig, observe
 from synth.truth import SemiPlaningTruthVessel
@@ -69,20 +69,45 @@ def test_replay_into_capture_store(tmp_path, observed):
     assert all(s.sensor_tier == TIER for s in stored)
 
 
-def test_capture_store_collapses_multi_engine_rows_known_gap(tmp_path, observed):
-    """SYN1 finding, pinned so a fix flips this test deliberately:
-    `capture.store`'s primary key is (timestamp, source_pgn) and the
-    engine instance isn't recorded, so a twin-engine vessel's two
-    127489 fuel rates at one instant overwrite each other -- the store
-    keeps one engine's fuel, not the vessel's."""
-    twin = next(s for s in observed if s.active_engines == 2 and s.fuel_kg_per_h)
+def test_capture_store_keeps_every_engine_and_sums_vessel_fuel(tmp_path, observed):
+    """Ticket E1 flipped this from SYN1's pinned known gap
+    (`..._collapses_multi_engine_rows_known_gap`, which asserted one
+    surviving 127489 row holding half the vessel's fuel). Both engines'
+    rows now survive, and the vessel total comes back through the one
+    documented aggregation helper."""
+    twins = [s for s in observed if s.active_engines == 2 and s.fuel_kg_per_h][:10]
     conn = connect(str(tmp_path / "t.sqlite3"))
     try:
-        assert replay_into_store([twin], conn, tier=TIER) == 6  # 2 + 2 engines x 2 PGNs
-        fuel_rows = [s for s in read_all(conn) if s.source_pgn == 127489]
+        assert replay_into_store(twins, conn, tier=TIER) == 6 * len(twins)
+        stored = read_all(conn)
+        vessel = vessel_fuel_rate_rows(conn, expected_instances=(0, 1))
     finally:
         conn.close()
-    assert len(fuel_rows) == 1
-    assert fuel_rows[0].engine_fuel_rate_l_per_h * DENSITY == pytest.approx(
-        twin.fuel_kg_per_h / 2, abs=0.1
-    )
+    fuel_rows = [s for s in stored if s.source_pgn == 127489]
+    rpm_rows = [s for s in stored if s.source_pgn == 127488]
+    assert len(fuel_rows) == len(rpm_rows) == 2 * len(twins)
+    assert {s.engine_instance for s in fuel_rows} == {0, 1}
+    assert {s.engine_instance for s in stored if s.source_pgn in (129025, 129026)} == {0}
+    assert len(vessel) == len(twins)
+    for row, sample in zip(vessel, twins):
+        assert row.timestamp == pytest.approx(sample.t_epoch_s)
+        assert row.fuel_rate_l_per_h * DENSITY == pytest.approx(sample.fuel_kg_per_h, abs=0.2)
+
+
+def test_replay_records_each_frames_real_source_address(tmp_path, observed):
+    """Ticket E1b: the B5-sim encoder sends GPS PGNs from 0x17 and engine
+    PGNs from 0x2A, as separate nodes on a real bus. The store must record
+    exactly those, never the 255 placeholder, through the real decode path."""
+    from capture.n2k_sim import ENGINE_SOURCE, GPS_SOURCE
+
+    conn = connect(str(tmp_path / "t.sqlite3"))
+    try:
+        replay_into_store(observed[:5], conn, tier=TIER)
+        stored = read_all(conn)
+    finally:
+        conn.close()
+    by_pgn = {}
+    for s in stored:
+        by_pgn.setdefault(s.source_pgn, set()).add(s.source_address)
+    assert by_pgn[129025] == by_pgn[129026] == {GPS_SOURCE}
+    assert by_pgn[127488] == by_pgn[127489] == {ENGINE_SOURCE}

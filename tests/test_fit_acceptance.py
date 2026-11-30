@@ -85,7 +85,8 @@ def _predict(spec: VesselSpec, speed_kn: float, hs_m: float, active_engines: int
         hs_m=hs_m,
         period_peak_s=7.0,
         period_mean_s=7.0,
-        wave_from_deg=0.0,
+        # head seas, matching fit/synthetic.py's DEFAULT_WAVE_FROM_DEG (T1)
+        wave_from_deg=180.0,
         wind_u_ms=0.0,
         wind_v_ms=0.0,
         current_u_ms=0.0,

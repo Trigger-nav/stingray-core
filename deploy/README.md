@@ -531,6 +531,17 @@ fetch, another build) and consider rebuilding from a clean checkout.
   `stingray capture` logs real frames to SQLite (`capture/gateway.py`'s
   protocol parsing is verified against cited real-world examples and
   canboat's reference implementation, not yet against physical hardware).
+- [ ] **Multi-engine commissioning (ticket E1, required before the Green
+  Storm install):** with both engines running, confirm the store holds one
+  PGN 127489 row per engine instance per cycle:
+  `sqlite3 <db> "SELECT engine_instance, COUNT(*) FROM telemetry WHERE source_pgn=127489 GROUP BY 1"`
+  should list instances 0 and 1 with similar counts. Then confirm
+  `capture.store.vessel_fuel_rate_rows(conn, expected_instances=(0, 1))`
+  returns rows, i.e. both engines' frames pair within the 0.25s window on
+  the real gateway's receipt timestamps. A `WARNING` in the capture log
+  saying "no usable engine instance field" means this installation's ECUs
+  don't populate `instance`, and the two engines will collide at instance
+  0. Stop and investigate before logging the campaign.
 - [ ] Real weather-sync smoke test: a cloud-role instance fetching live,
   a vessel-role instance pulling from it, hot-swap firing end-to-end
   (this deploy verified the cloud-role cron fetch and demo-facing side;

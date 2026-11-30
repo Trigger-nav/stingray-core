@@ -1,5 +1,7 @@
 # Ticket S1 — Route distillation (waypoint simplification as a post-search pass)
 
+> **Superseded reference numbers (ticket T1, 2026-11-29).** The Med/UK acceptance scores recorded below were measured under `core.twin`'s pre-T1 inverted wave-encounter convention. They remain correct for that code and are kept for the audit trail. Current reference numbers are in `docs/plans/ticket-T1.md` §7.
+
 **Review status: approved with 1 required amendment, incorporated below.**
 All three judgment calls approved as recommended (pass-level backstop;
 same-speed precondition; default-on with the stated freeze framing).

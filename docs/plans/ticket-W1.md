@@ -1,5 +1,7 @@
 # Ticket W1 — Coastal weather coverage (nearest-valid fill for masked cells covering real navigable water)
 
+> **Superseded reference numbers (ticket T1, 2026-11-29).** The Med/UK acceptance scores recorded below were measured under `core.twin`'s pre-T1 inverted wave-encounter convention. They remain correct for that code and are kept for the audit trail. Current reference numbers are in `docs/plans/ticket-T1.md` §7.
+
 **Sequencing note, stated up front:** this ticket is planned now but its own
 acceptance run (re-running L2's §1b stage-spacing sweep and the S1
 distillation check against the refilled grid) requires ticket L2

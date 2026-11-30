@@ -29,6 +29,16 @@ class DecodedField:
     field_id: str
     value: object
     unit: str | None
+    # The field's undecoded integer, where the library has one. Needed for
+    # lookup-typed fields whose `value` is a human label rather than a
+    # number: engine `instance` decodes to "Single Engine or Dual Engine
+    # Port"/"Dual Engine Starboard" for 0/1 and to None for 2+, so only
+    # `raw_value` identifies the engine (ticket E1).
+    raw_value: object | None = None
+
+
+# J1939 null address: "no bus sender known" (hand-built/legacy rows).
+NULL_SOURCE_ADDRESS = 255
 
 
 @dataclass(frozen=True)
@@ -36,6 +46,11 @@ class DecodedPgn:
     pgn: int
     name: str
     fields: tuple[DecodedField, ...]
+    # The sending node's CAN source address, copied from the frame (ticket
+    # E1b): the only thing that tells two senders of an instance-less PGN
+    # apart (dual GPS on 129025/129026). Carried here so every consumer of
+    # a decoded PGN gets it without a signature change.
+    source_address: int = NULL_SOURCE_ADDRESS
 
 
 def decode_frame(frame: RawFrame) -> DecodedPgn | None:
@@ -56,7 +71,13 @@ def decode_frame(frame: RawFrame) -> DecodedPgn | None:
         pgn=message.PGN,
         name=message.id,
         fields=tuple(
-            DecodedField(field_id=f.id, value=f.value, unit=f.unit_of_measurement)
+            DecodedField(
+                field_id=f.id,
+                value=f.value,
+                unit=f.unit_of_measurement,
+                raw_value=getattr(f, "raw_value", None),
+            )
             for f in message.fields
         ),
+        source_address=frame.source_address,
     )

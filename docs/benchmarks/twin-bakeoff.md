@@ -139,14 +139,21 @@ baseline numbers every WP1 candidate has to beat.
 
 | Dataset | Segments | Passage RMSE (kg/h) | Relative | Coverage (nominal 0.90) | Envelope error max / mean |
 |---|---|---|---|---|---|
-| L0, full integration, poor | 187 | 2.76 | 1.0% | 0.80 | 4% / 2% |
-| L0, full integration, varied | 219 | 2.28 | 1.3% | 0.80 | 1% / 1% |
+| L0, full integration, poor | 187 | 2.77 | 1.0% | 0.82 | 4% / 1% |
+| L0, full integration, varied | 219 | 2.26 | 1.3% | 0.80 | 1% / 1% |
 | L1, full integration, poor | 187 | 5.13 | 2.1% | 0.88 | 44% / 21% |
-| L1, full integration, varied | 229 | 10.00 | 5.7% | 0.83 | 8% / 4% |
-| L2, full integration, poor | 187 | 4.28 | 1.6% | 0.86 | 54% / 26% |
-| L2, full integration, varied | 231 | 12.27 | 6.0% | 0.88 | 8% / 4% |
-| L1, engine fuel rate, poor | 207 | 14.20 | 5.8% | 0.81 | 40% / 18% |
-| L1, engine fuel rate, varied | 272 | 16.85 | 9.9% | 0.88 | 19% / 7% |
+| L1, full integration, varied | 229 | 10.07 | 5.7% | 0.83 | 8% / 4% |
+| L2, full integration, poor | 187 | 4.28 | 1.6% | 0.84 | 54% / 26% |
+| L2, full integration, varied | 231 | 12.52 | 6.1% | 0.88 | 8% / 4% |
+| L1, engine fuel rate, poor | 207 | 14.21 | 5.8% | 0.81 | 40% / 18% |
+| L1, engine fuel rate, varied | 272 | 16.83 | 9.9% | 0.88 | 19% / 7% |
+
+Re-run after ticket T1 corrected the wave-encounter convention in both
+`core.twin` and `synth.truth` (2026-11-29). Against the original SYN1
+numbers, every change is within ±0.25 kg/h and ±0.02 coverage, with no
+change in any conclusion below. The effect is small only because the
+committed weather is calm (Sec 2). On real sea states, direction matters
+far more.
 
 What the table shows:
 

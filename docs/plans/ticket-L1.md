@@ -1,5 +1,7 @@
 # Ticket L1 — Self-scaling lattice geometry
 
+> **Superseded reference numbers (ticket T1, 2026-11-29).** The Med/UK acceptance scores recorded below were measured under `core.twin`'s pre-T1 inverted wave-encounter convention. They remain correct for that code and are kept for the audit trail. Current reference numbers are in `docs/plans/ticket-T1.md` §7.
+
 **Review status: approved, all three judgment calls approved as
 recommended** (formula output over sweep-best §2a; keep §2c; leave
 `along_track_step_nm` strictly untouched). Two additions from review,

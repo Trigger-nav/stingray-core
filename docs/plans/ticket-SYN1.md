@@ -298,7 +298,7 @@ Tests: `tests/test_synth_{truth,sensors,voyage,benchmark,replay,layering}.py`,
 
 ### Findings (real, surfaced by building this; none fixed here)
 
-1. **`core.twin`'s wave-direction convention labels head seas as the
+1. **[FIXED by ticket T1, 2026-11-29] `core.twin`'s wave-direction convention labels head seas as the
    low-resistance case.** `encounter_angle_deg` returns 0 when heading
    equals the wave-*from* direction. Physically that's waves on the bow,
    i.e. head seas. Yet `added_power_kw`'s angle factor scales from
@@ -314,7 +314,7 @@ Tests: `tests/test_synth_{truth,sensors,voyage,benchmark,replay,layering}.py`,
    truth model reproduces the convention, so the Level-0 self-check holds
    and `directional_seas` isolates directional richness rather than
    mixing in a convention flip.
-2. **`capture.store` loses all but one engine's fuel rate on a
+2. **[FIXED by ticket E1, 2026-11-29] `capture.store` loses all but one engine's fuel rate on a
    multi-engine vessel.** The table key is `(timestamp, source_pgn)` and
    the engine instance isn't recorded, so two PGN 127489 frames at one
    instant `INSERT OR REPLACE` each other. Green Storm is twin-engine.

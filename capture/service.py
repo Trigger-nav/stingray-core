@@ -45,6 +45,31 @@ def _field_value(decoded: DecodedPgn, field_id: str) -> object | None:
     return None
 
 
+_warned_missing_instance = False
+
+
+def _engine_instance(decoded: DecodedPgn) -> int:
+    """The engine PGN's `instance` as an int (ticket E1). Read from
+    `raw_value`, not `value`: the library decodes this lookup field to a
+    label string for 0/1 and to None for 2+. A missing/unparseable
+    instance falls back to 0 so the reading is kept, not dropped, and logs
+    a WARNING once per process. On a multi-engine vessel such a fallback
+    can still collide two engines at instance 0, so the warning is the
+    signal to look."""
+    global _warned_missing_instance
+    for f in decoded.fields:
+        if f.field_id == "instance" and isinstance(f.raw_value, int) and f.raw_value >= 0:
+            return f.raw_value
+    if not _warned_missing_instance:
+        logger.warning(
+            "PGN %d has no usable engine instance field; recording as instance 0 "
+            "(further occurrences not logged)",
+            decoded.pgn,
+        )
+        _warned_missing_instance = True
+    return 0
+
+
 def sample_from_decoded_pgn(
     decoded: DecodedPgn, timestamp: float, sensor_tier: SensorTier
 ) -> TelemetrySample | None:
@@ -57,6 +82,7 @@ def sample_from_decoded_pgn(
             lat_deg=_field_value(decoded, "latitude"),
             lon_deg=_field_value(decoded, "longitude"),
             source_pgn=decoded.pgn,
+            source_address=decoded.source_address,
         )
     if decoded.pgn == _COG_SOG_PGN:
         # The nmea2000 library reports cog in radians and sog in m/s
@@ -73,6 +99,7 @@ def sample_from_decoded_pgn(
             cog_deg=math.degrees(cog_rad) if isinstance(cog_rad, (int, float)) else None,
             sog_kn=ms_to_kn(sog_ms) if isinstance(sog_ms, (int, float)) else None,
             source_pgn=decoded.pgn,
+            source_address=decoded.source_address,
         )
     if decoded.pgn == _ENGINE_RAPID_PGN:
         return TelemetrySample(
@@ -80,6 +107,8 @@ def sample_from_decoded_pgn(
             sensor_tier=sensor_tier,
             engine_rpm=_field_value(decoded, "speed"),
             source_pgn=decoded.pgn,
+            source_address=decoded.source_address,
+            engine_instance=_engine_instance(decoded),
         )
     if decoded.pgn == _ENGINE_DYNAMIC_PGN:
         return TelemetrySample(
@@ -87,6 +116,8 @@ def sample_from_decoded_pgn(
             sensor_tier=sensor_tier,
             engine_fuel_rate_l_per_h=_field_value(decoded, "fuelRate"),
             source_pgn=decoded.pgn,
+            source_address=decoded.source_address,
+            engine_instance=_engine_instance(decoded),
         )
     return None
 
