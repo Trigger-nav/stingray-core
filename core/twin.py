@@ -28,11 +28,24 @@ RHO_SEAWATER_KG_M3 = 1025.0
 
 
 def encounter_angle_deg(heading_deg: float, from_deg: float) -> float:
-    """0 when heading and wave-from direction coincide, 180 when they're
-    opposed, symmetric in between (90 = beam). Ported unchanged from the
-    demo, including its directional convention: `angle_factor`/`beamF`-style
-    terms below scale up toward 180, exactly as in the validated demo."""
-    return abs(((heading_deg - from_deg) % 360 + 540) % 360 - 180)
+    """Standard naval-architecture encounter angle: **180 = head seas,
+    0 = following seas**, 90 = beam, symmetric port/starboard. It is the
+    angle between the heading and the direction the waves travel *toward*
+    (`from_deg + 180`).
+
+    Worked example: heading 000 with waves from 000 (steaming straight
+    into them) gives 180, head seas; heading 000 with waves from 180
+    (waves overtaking from astern) gives 0, following seas.
+
+    Every consumer below treats large angles as the severe end:
+    `added_power_kw`'s angle factor rises from `following_factor` at 0 to
+    `head_factor` at 180, `motion`'s `head_bonus` fires above
+    `head_bonus_threshold_deg`, and slamming needs the angle above
+    `slamming_encounter_angle_deg`. Ticket T1 fixed this function to match
+    them. Before T1 it returned 0 at head seas (the demo's formula, ported
+    unchanged), so the model charged head-sea costs to following seas and
+    vice versa."""
+    return 180.0 - abs(((heading_deg - from_deg) % 360 + 540) % 360 - 180)
 
 
 def _period_response(period_peak_s: float, period_reference_s: float) -> float:

@@ -34,8 +34,13 @@ from fit.telemetry import TelemetrySample
 # once the grid reached past the steepening onset).
 DEFAULT_SPEEDS_KN = (6.0, 8.0, 10.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0)
 DEFAULT_HS_LEVELS_M = (0.0, 0.3, 1.0, 2.0)
+# Head seas: heading 180 into waves from 180 (encounter angle 180, the
+# `head_factor` end -- the strongest added-resistance signal). Ticket T1:
+# this was wave_from 0 under core.twin's pre-T1 inverted convention, which
+# put it at the same encounter angle; under the corrected convention wave
+# from 0 would silently become following seas, a ~4x weaker signal.
 DEFAULT_HEADING_DEG = 180.0
-DEFAULT_WAVE_FROM_DEG = 0.0
+DEFAULT_WAVE_FROM_DEG = 180.0
 DEFAULT_PERIOD_PEAK_S = 7.0
 
 SAMPLE_INTERVAL_H = 1.0 / 60.0  # 1-minute samples

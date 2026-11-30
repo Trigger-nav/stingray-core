@@ -35,16 +35,16 @@ presets the benchmark uses):
 - `sfoc_curvature` -- cubic + low-load SFOC rise and per-engine idle burn
   beyond the family's symmetric quadratic.
 
-**Wave-direction convention.** The family's `encounter_angle_deg`
-(`core.twin`, "ported unchanged from the demo, including its directional
-convention") gives 0 when heading equals the wave-*from* direction --
-physically head seas -- and then scales added resistance *up* toward
-180, i.e. it labels following seas as the high-resistance case. This
-module reproduces that convention exactly (Level 0 must equal the
-family), including with `directional_seas` on (so that knob isolates
-directional *richness*, not a convention flip). Recorded as a SYN1
-finding in `docs/plans/ticket-SYN1.md` Sec 7, not fixed here (zero
-`core/` diff by construction).
+**Wave-direction convention: 180 = head seas, 0 = following seas.** The
+encounter angle is measured between the heading and the direction the
+waves travel *toward*. Heading 000 into waves from 000 gives 180 (head
+seas); waves from astern give 0. Every angular kernel below rises toward
+180, including the `directional_seas` ones, so head seas are always the
+high-resistance case. This matches `core.twin.encounter_angle_deg` as
+fixed by ticket T1. SYN1 originally reproduced the inverted demo
+convention so Level 0 would still equal the family. T1 flipped both
+together, and `tests/test_synth_truth.py`'s 1e-12 Level-0 equality is
+the guard that the two stay in lockstep.
 """
 
 from __future__ import annotations
@@ -230,7 +230,8 @@ class TruthVessel(Protocol):
 
 
 def _family_encounter_deg(heading_deg: float, from_deg: float) -> float:
-    return abs(((heading_deg - from_deg) % 360 + 540) % 360 - 180)
+    """180 = head seas, 0 = following (see module docstring)."""
+    return 180.0 - abs(((heading_deg - from_deg) % 360 + 540) % 360 - 180)
 
 
 def _period_resonance(period_s: float, reference_s: float) -> float:

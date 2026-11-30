@@ -87,6 +87,15 @@ def test_every_returned_track_is_navigable_at_fine_resolution(vessel, real_geo):
 
 
 def test_mistral_high_comfort_routes_lee_side(vessel, geo):
+    """Expected from physics (ticket T1): the mistral blows and sends its
+    sea from the NW (315), and Antibes -> Porto Cervo steers roughly SE, so
+    *both* corridors run with the sea. Measured encounter angles are
+    2-54 deg (following to quartering) on either side, so wave direction
+    doesn't discriminate the sides at all. What does is sea state:
+    Corsica's lee cuts Hs east of the island (mean ~1.2m along the E
+    route against ~2.5m W), and motion grows as Hs^1.7, so comfort-heavy
+    weights pick E. This passed identically before and after T1's
+    convention fix, for this sea-state reason, not a directional one."""
     wx = SyntheticWeatherField("mistral")
     result = optimise(PlanRequest(weather=wx, geography=geo, vessel=vessel, pace=0, comfort=100))
     assert result.candidates[0].side == "E"
@@ -219,10 +228,18 @@ def test_bonifacio_strait_transit_is_reachable_at_current_lattice_resolution(ves
 
 
 class _ConstantRoughHeadSeas:
-    """Rough enough, and opposed enough to the corridor headings (wave_from
-    chosen so most legs land encounter angle > 140 on both corridors — see
-    the ticket 0.2 plan's B5 test), to trigger the slamming hard constraint
-    at higher speeds while staying feasible at lower ones."""
+    """Rough enough, and head-on enough to the corridor headings, to
+    trigger the slamming hard constraint at higher speeds while staying
+    feasible at lower ones (the ticket 0.2 plan's B5 test).
+
+    Both corridors steer roughly SE (leg bearings 97-204 deg, mostly
+    ~105-165), so physical head seas come *from* the SSE: wave_from 150
+    puts most legs past the 140 deg slamming encounter angle on both
+    corridors. Ticket T1: this fixture used wave_from 330 (NNW, i.e.
+    following seas) under the pre-T1 inverted convention; 150 = 330 - 180
+    reproduces exactly the same per-leg encounter angles under the
+    corrected one, so the test's geometry is unchanged, now for the
+    physically right reason."""
 
     def __init__(self, hs_m: float):
         self.hs_m = hs_m
@@ -232,7 +249,7 @@ class _ConstantRoughHeadSeas:
             hs_m=self.hs_m,
             period_peak_s=6.5,
             period_mean_s=5.2,
-            wave_from_deg=330.0,
+            wave_from_deg=150.0,
             wind_u_ms=0.0,
             wind_v_ms=0.0,
             current_u_ms=0.0,

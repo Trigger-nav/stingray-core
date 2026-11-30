@@ -19,12 +19,56 @@ def twin(spec):
 
 
 def test_encounter_angle_convention():
-    # heading and wave-from direction coincide -> enc=0; opposed -> enc=180;
-    # perpendicular -> enc=90 (matches the demo's ported formula exactly).
-    assert encounter_angle_deg(heading_deg=0, from_deg=0) == pytest.approx(0.0)
-    assert encounter_angle_deg(heading_deg=0, from_deg=180) == pytest.approx(180.0)
+    # Ticket T1: standard convention, 180 = head seas, 0 = following.
+    # Heading 000 into waves from 000 is head seas; waves from astern
+    # (from 180) are following; either beam is 90.
+    assert encounter_angle_deg(heading_deg=0, from_deg=0) == pytest.approx(180.0)
+    assert encounter_angle_deg(heading_deg=0, from_deg=180) == pytest.approx(0.0)
     assert encounter_angle_deg(heading_deg=0, from_deg=90) == pytest.approx(90.0)
     assert encounter_angle_deg(heading_deg=0, from_deg=270) == pytest.approx(90.0)
+    # wrap-around: heading 350 into waves from 010 is 20 deg off the bow
+    assert encounter_angle_deg(heading_deg=350, from_deg=10) == pytest.approx(160.0)
+
+
+def _sea(hs_m: float, wave_from_deg: float) -> WeatherSample:
+    return WeatherSample(
+        hs_m=hs_m,
+        period_peak_s=6.5,
+        period_mean_s=5.2,
+        wave_from_deg=wave_from_deg,
+        wind_u_ms=0.0,
+        wind_v_ms=0.0,
+        current_u_ms=0.0,
+        current_v_ms=0.0,
+    )
+
+
+def test_head_seas_cost_more_than_following_seas_physically(twin, spec):
+    """Ticket T1 acceptance 1, asserted from physics rather than from the
+    convention: at identical Hs/period/speed, steaming *into* the waves
+    (heading 000, waves from 000) costs strictly more fuel and more
+    motion than running with them (waves from 180), and can slam; running
+    with them can't."""
+    wp = spec.wear_policy
+    rough = wp.slamming_hs_threshold_m + 1.0
+    v = wp.slamming_min_speed_ms + kn_to_ms(2)
+    head, following = _sea(rough, 0.0), _sea(rough, 180.0)
+
+    def fuel(w):
+        return twin.fuel_rate(v_ms=v, weather=w, heading_deg=0.0, active_engines=2).fuel_kg_per_h
+
+    assert fuel(head) > fuel(following)
+    assert twin.motion(v_ms=v, weather=head, heading_deg=0.0) > twin.motion(
+        v_ms=v, weather=following, heading_deg=0.0
+    )
+
+    def slams(w):
+        return twin.wear(
+            v_ms=v, weather=w, heading_deg=0.0, load_fraction=0.5, active_engines=2
+        ).slam_event
+
+    assert slams(head) is True
+    assert slams(following) is False
 
 
 def test_calm_power_monotonic_increasing(spec):
@@ -93,7 +137,9 @@ def test_fuel_rate_rejects_invalid_engine_count(twin):
 
 def test_motion_beam_seas_worse_than_aligned_or_opposed(twin):
     # enc=90 (beam) should score worse (higher comfort_rate) than either
-    # end of the aligned(enc=0)/opposed(enc=180) axis (demo's "beam worst").
+    # head seas (waves from 0 at heading 0, enc=180) or following seas
+    # (waves from 180, enc=0) -- the demo's "beam worst", unchanged by T1
+    # since sin^2(enc) is symmetric about 90.
     weather = WeatherSample(
         hs_m=2.0,
         period_peak_s=6.5,
@@ -120,14 +166,13 @@ def test_motion_beam_seas_worse_than_aligned_or_opposed(twin):
 
 def test_wear_slam_event_triggers_above_policy_thresholds(twin, spec):
     wp = spec.wear_policy
-    # heading 0 vs wave-from 180 -> enc=180, i.e. the "worst" end of the
-    # ported convention (see encounter_angle_deg), same end the demo's own
-    # slam condition (enc>140) fires on.
+    # heading 0 into waves from 0 -> enc=180, physical head seas (ticket
+    # T1), past slamming_encounter_angle_deg (140).
     rough_head_fast = WeatherSample(
         hs_m=wp.slamming_hs_threshold_m + 1.0,
         period_peak_s=6.5,
         period_mean_s=5.2,
-        wave_from_deg=180.0,
+        wave_from_deg=0.0,
         wind_u_ms=0.0,
         wind_v_ms=0.0,
         current_u_ms=0.0,
